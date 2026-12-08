@@ -9,7 +9,9 @@ on:
 
 jobs:
   build:
-    runs-on: macos-15
+    # Intel runner avoids the ARM64 runner pool that failed to start.
+    runs-on: macos-15-intel
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -21,19 +23,21 @@ jobs:
           unzip -q Snowfall-Xcode-Project.zip -d source
           PROJECT="$(find source -name Snowfall.xcodeproj -type d -print -quit)"
           test -n "$PROJECT"
-          echo "PROJECT_DIR=$(dirname "$PROJECT")" >> "$GITHUB_ENV"
           echo "PROJECT_PATH=$PROJECT" >> "$GITHUB_ENV"
+
+      - name: Show Xcode version
+        run: xcodebuild -version
 
       - name: Build unsigned iOS archive
         run: |
-          xcodebuild \
-            -project "$PROJECT_PATH" \
-            -scheme Snowfall \
-            -configuration Release \
-            -sdk iphoneos \
-            -destination 'generic/platform=iOS' \
-            -archivePath "$RUNNER_TEMP/Snowfall.xcarchive" \
-            CODE_SIGNING_ALLOWED=NO \
+          xcodebuild \\
+            -project "$PROJECT_PATH" \\
+            -scheme Snowfall \\
+            -configuration Release \\
+            -sdk iphoneos \\
+            -destination 'generic/platform=iOS' \\
+            -archivePath "$RUNNER_TEMP/Snowfall.xcarchive" \\
+            CODE_SIGNING_ALLOWED=NO \\
             archive
 
       - name: Package unsigned IPA
