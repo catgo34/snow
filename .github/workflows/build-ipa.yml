@@ -27,17 +27,17 @@ jobs:
 
       - name: Show Xcode version
         run: xcodebuild -version
-
+        
       - name: Build unsigned iOS archive
         run: |
-          xcodebuild \\
-            -project "$PROJECT_PATH" \\
-            -scheme Snowfall \\
-            -configuration Release \\
-            -sdk iphoneos \\
-            -destination 'generic/platform=iOS' \\
-            -archivePath "$RUNNER_TEMP/Snowfall.xcarchive" \\
-            CODE_SIGNING_ALLOWED=NO \\
+          xcodebuild \
+            -project "$PROJECT_PATH" \
+            -scheme Snowfall \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/Snowfall.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO \
             archive
 
       - name: Package unsigned IPA
